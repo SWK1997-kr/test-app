@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Vinyl Studio">
-  <title>Analog LP Turntable v3.0</title>
+  <title>Vinyl Studio v3.1.1</title>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
@@ -574,6 +574,32 @@
       cursor: pointer;
     }
 
+    /* v3.0.1: 업데이트 기록 (iOS 12 호환, flex gap 미사용) */
+    .modal-card { max-height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .modal-card.history-mode { max-width: 480px; }
+    .history-menu {
+      display: block; width: 100%; text-align: left; padding: 12px;
+      margin: 0 0 14px; border-radius: 10px; border: 1px solid rgba(150,150,150,0.35);
+      background: rgba(120,120,120,0.12); color: inherit; font: inherit; cursor: pointer;
+    }
+    .history-menu-version { float: right; font-size: 12px; opacity: 0.8; }
+    .history-menu-label { font-size: 14px; font-weight: 700; }
+    .history-menu-detail { display: block; font-size: 11px; margin-top: 5px; opacity: 0.75; }
+    .history-subtitle { font-size: 12px; line-height: 1.6; opacity: 0.8; margin: -7px 0 18px; }
+    .release-timeline { list-style: none; padding: 0; margin: 0 0 18px 6px; border-left: 1px solid rgba(150,150,150,0.5); }
+    .release-entry { position: relative; padding: 0 0 20px 19px; }
+    .release-entry:last-child { padding-bottom: 0; }
+    .release-entry:before { content: ''; position: absolute; top: 5px; left: -5px; width: 9px; height: 9px; border-radius: 50%; background: #888; }
+    .release-entry.current:before { background: #d97706; box-shadow: 0 0 0 3px rgba(217,119,6,0.22); }
+    .release-version { font-size: 15px; font-weight: 800; margin: 0 0 5px; }
+    .release-current { font-size: 10px; font-weight: 700; margin-left: 7px; color: #fbbf24; }
+    body.theme-mint .release-current { color: #92400e; }
+    .release-date { font-size: 11px; opacity: 0.75; margin-bottom: 7px; }
+    .release-details { list-style: none; margin: 0; padding: 0; }
+    .release-details li { font-size: 12px; line-height: 1.65; margin: 5px 0; overflow-wrap: break-word; }
+    .release-type { font-weight: 700; margin-right: 5px; }
+    .history-back-btn { min-height: 44px; }
+
     @media (max-width: 768px) {
       body { height: auto; }
       .workspace { flex-direction: column; }
@@ -581,15 +607,87 @@
       .platter { width: 250px; height: 250px; }
       .tonearm { height: 180px; }
     }
+
+    /* v3.1.0: independent flip clock; Safari 12 compatible layout */
+    [hidden] { display: none !important; }
+    .mode-switch { display: flex; align-items: center; border: 1px solid rgba(150,150,150,.4); padding: 3px; border-radius: 12px; background: rgba(120,120,120,.12); }
+    .mode-btn { font: inherit; font-size: 13px; font-weight: 700; color: inherit; background: transparent; border: 0; border-radius: 8px; padding: 9px 13px; min-height: 36px; cursor: pointer; white-space: nowrap; }
+    .mode-btn + .mode-btn { margin-left: 3px; }
+    .mode-btn.active { color: #fff; background: #d97706; }
+    .header-actions .icon-btn + .icon-btn { margin-left: 8px; }
+    .header-actions { gap: 0; }
+    .clock-view { width: 100%; max-width: 1080px; flex: 1; min-height: 300px; margin: 0 auto; display: flex; align-items: center; justify-content: center; padding: 30px 14px; border-radius: 24px; background: #111214; border: 1px solid #303136; color: #f4f3ef; box-shadow: 0 12px 30px rgba(0,0,0,.25); }
+    .clock-view.clock-light { background: #e8e5df; color: #262626; border-color: #c7c3ba; }
+    .clock-inner { width: 100%; max-width: 950px; text-align: center; }
+    .clock-kicker { font-size: 11px; font-weight: 700; letter-spacing: 4px; opacity: .55; margin-bottom: 26px; }
+    .clock-digits { display: flex; align-items: center; justify-content: center; font-family: Arial, Helvetica, sans-serif; }
+    .clock-pair { display: flex; width: 43%; max-width: 420px; }
+    .flip-digit { position: relative; width: 50%; padding-top: 66%; height: 0; background: #28292c; border-radius: 10px; color: #f5f4ef; font-weight: 700; box-shadow: 0 6px 13px rgba(0,0,0,.25); -webkit-perspective: 900px; perspective: 900px; }
+    .flip-digit + .flip-digit { margin-left: 5px; }
+    .flip-face { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; background: #292a2d; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+    .flip-face span { position: absolute; left: 0; right: 0; height: 200%; display: flex; align-items: center; justify-content: center; font-size: 15vw; line-height: 1; letter-spacing: -0.045em; }
+    .flip-top { top: 0; border-radius: 10px 10px 0 0; background: #26272a; }
+    .flip-top span { top: 0; }
+    .flip-bottom { bottom: 0; border-radius: 0 0 10px 10px; background: #303135; }
+    .flip-bottom span { bottom: 0; }
+    .flip-seam { position: absolute; top: 50%; left: 0; right: 0; height: 2px; background: rgba(0,0,0,.7); z-index: 5; }
+    .flip-anim-top { z-index: 3; -webkit-transform-origin: center bottom; transform-origin: center bottom; display: none; }
+    .flip-anim-bottom { z-index: 4; -webkit-transform-origin: center top; transform-origin: center top; display: none; }
+    .flip-digit.flipping .flip-anim-top { display: block; -webkit-animation: flip-top-motion .22s ease-in both; animation: flip-top-motion .22s ease-in both; }
+    .flip-digit.flipping .flip-anim-bottom { display: block; -webkit-animation: flip-bottom-motion .22s .22s ease-out both; animation: flip-bottom-motion .22s .22s ease-out both; }
+    @-webkit-keyframes flip-top-motion { from { -webkit-transform: rotateX(0deg); } to { -webkit-transform: rotateX(-90deg); } }
+    @keyframes flip-top-motion { from { transform: rotateX(0deg); } to { transform: rotateX(-90deg); } }
+    @-webkit-keyframes flip-bottom-motion { from { -webkit-transform: rotateX(90deg); } to { -webkit-transform: rotateX(0deg); } }
+    @keyframes flip-bottom-motion { from { transform: rotateX(90deg); } to { transform: rotateX(0deg); } }
+    .clock-colon { width: 7%; font-size: 10vw; line-height: 1; opacity: .72; }
+    .clock-light .flip-digit { color: #27282a; background: #faf9f5; }
+    .clock-light .flip-top { background: #f6f4ef; }
+    .clock-light .flip-bottom { background: #fffefa; }
+    .clock-light .flip-seam { background: #c6c4bc; }
+    .clock-meta { display: flex; justify-content: center; align-items: center; min-height: 30px; margin-top: 26px; font-size: 17px; letter-spacing: 1px; }
+    .clock-meta span:not([hidden]) + span:not([hidden]) { margin-left: 14px; }
+    /* Six-digit layout when seconds are enabled. */
+    .clock-digits.with-seconds .clock-pair { width: 28%; max-width: 280px; }
+    .clock-digits.with-seconds .clock-colon { width: 6%; font-size: 7vw; }
+    .clock-digits.with-seconds .flip-face span { font-size: 10vw; }
+    @media (min-width: 1120px) { .clock-digits.with-seconds .flip-face span { font-size: 112px; } .clock-digits.with-seconds .clock-colon { font-size: 78px; } }
+    @media (max-height: 480px) and (min-width: 769px) { .clock-digits.with-seconds .clock-pair { max-width: 220px; } .clock-digits.with-seconds .flip-face span { font-size: 85px; } }
+    #clockPeriod { font-weight: 700; }
+    .clock-setting-row { margin-bottom: 15px; }
+    .clock-setting-row .theme-option + .theme-option { margin-left: 8px; }
+    #clockSettings .theme-selector { gap: 0; }
+    #settingsMainView { max-height: 80vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    @media (min-width: 1120px) { .flip-face span { font-size: 170px; } .clock-colon { font-size: 112px; } }
+    @media (max-width: 768px) {
+      .header { flex-wrap: wrap; }
+      .header .brand { order: 0; }
+      .header .header-actions { order: 1; }
+      .header .mode-switch { order: 2; width: 100%; margin-top: 10px; }
+      .mode-btn { flex: 1; }
+      .clock-view { min-height: 65vh; padding: 25px 8px; }
+      .flip-face span { font-size: 15vw; }
+      .clock-meta { font-size: 13px; margin-top: 18px; }
+    }
+    @media (max-height: 480px) and (min-width: 769px) {
+      .clock-view { min-height: 230px; padding: 12px; }
+      .clock-pair { max-width: 270px; }
+      .flip-face span { font-size: 105px; }
+      .clock-kicker { margin-bottom: 10px; }
+      .clock-meta { margin-top: 12px; }
+    }
   </style>
 </head>
 <body class="theme-wood">
 
   <!-- 상단 헤더: 우측에 '+' 음악 추가 버튼과 '⚙' 설정 버튼 배치 -->
   <div class="header">
-    <div class="brand">VINYL STUDIO <span class="ver-tag">v3.0</span></div>
+    <div class="brand">VINYL STUDIO <span class="ver-tag">v3.1.1</span></div>
+    <nav class="mode-switch" aria-label="기능 선택">
+      <button type="button" class="mode-btn active" id="modePlayer" aria-pressed="true" onclick="setAppMode('player')">LP 플레이어</button>
+      <button type="button" class="mode-btn" id="modeClock" aria-pressed="false" onclick="setAppMode('clock')">플립 시계</button>
+    </nav>
     <div class="header-actions">
-      <button type="button" class="icon-btn add-btn" title="음악 파일 불러오기" onclick="openFilePicker()">+</button>
+      <button type="button" class="icon-btn add-btn" id="addMusicBtn" title="음악 파일 불러오기" onclick="openFilePicker()">+</button>
       <button type="button" class="icon-btn" title="설정" onclick="openSettings()">⚙</button>
     </div>
   </div>
@@ -597,7 +695,7 @@
   <input type="file" id="fileInput" multiple style="display:none;" onchange="onFilesSelected(this)">
 
   <!-- 가로형 아이패드 2단 분할 작업 공간 -->
-  <div class="workspace">
+  <div class="workspace" id="playerView">
 
     <!-- 좌측: 대형 LP 턴테이블 -->
     <div class="left-col">
@@ -667,13 +765,30 @@
 
   </div>
 
+  <!-- Independent flip clock -->
+  <section id="clockView" class="clock-view" hidden aria-label="플립 시계">
+    <div class="clock-inner">
+      <div class="clock-kicker">VINYL STUDIO · FLIP CLOCK</div>
+      <div class="clock-digits" id="clockDigits" role="img" aria-label="현재 시간">
+        <div class="clock-pair"><div class="flip-digit" id="clockDigit0" aria-hidden="true"><div class="flip-face flip-top"><span>0</span></div><div class="flip-face flip-bottom"><span>0</span></div><div class="flip-face flip-top flip-anim-top"><span>0</span></div><div class="flip-face flip-bottom flip-anim-bottom"><span>0</span></div><div class="flip-seam"></div></div><div class="flip-digit" id="clockDigit1" aria-hidden="true"><div class="flip-face flip-top"><span>0</span></div><div class="flip-face flip-bottom"><span>0</span></div><div class="flip-face flip-top flip-anim-top"><span>0</span></div><div class="flip-face flip-bottom flip-anim-bottom"><span>0</span></div><div class="flip-seam"></div></div></div>
+        <div class="clock-colon" aria-hidden="true">:</div>
+        <div class="clock-pair"><div class="flip-digit" id="clockDigit2" aria-hidden="true"><div class="flip-face flip-top"><span>0</span></div><div class="flip-face flip-bottom"><span>0</span></div><div class="flip-face flip-top flip-anim-top"><span>0</span></div><div class="flip-face flip-bottom flip-anim-bottom"><span>0</span></div><div class="flip-seam"></div></div><div class="flip-digit" id="clockDigit3" aria-hidden="true"><div class="flip-face flip-top"><span>0</span></div><div class="flip-face flip-bottom"><span>0</span></div><div class="flip-face flip-top flip-anim-top"><span>0</span></div><div class="flip-face flip-bottom flip-anim-bottom"><span>0</span></div><div class="flip-seam"></div></div></div>
+        <div class="clock-colon" id="clockSecondsColon" aria-hidden="true" hidden>:</div>
+        <div class="clock-pair" id="clockSecondsPair" hidden><div class="flip-digit" id="clockDigit4" aria-hidden="true"><div class="flip-face flip-top"><span>0</span></div><div class="flip-face flip-bottom"><span>0</span></div><div class="flip-face flip-top flip-anim-top"><span>0</span></div><div class="flip-face flip-bottom flip-anim-bottom"><span>0</span></div><div class="flip-seam"></div></div><div class="flip-digit" id="clockDigit5" aria-hidden="true"><div class="flip-face flip-top"><span>0</span></div><div class="flip-face flip-bottom"><span>0</span></div><div class="flip-face flip-top flip-anim-top"><span>0</span></div><div class="flip-face flip-bottom flip-anim-bottom"><span>0</span></div><div class="flip-seam"></div></div></div>
+      </div>
+      <div class="clock-meta"><span id="clockPeriod" hidden></span><span id="clockDate"></span></div>
+    </div>
+  </section>
+
   <!-- 설정 모달 팝업 (테마 선택 + LP 치직거림 효과) -->
   <div class="modal-backdrop" id="settingsModal" onclick="closeSettingsOnBackdrop(event)">
-    <div class="modal-card">
+    <div class="modal-card" id="settingsCard">
+      <div id="settingsMainView">
       <div class="modal-title">
-        <span>턴테이블 설정</span>
+        <span id="settingsTitle">턴테이블 설정</span>
       </div>
 
+      <div id="playerSettings">
       <div class="setting-group">
         <span class="setting-label">턴테이블 테마 선택</span>
         <div class="theme-selector">
@@ -691,7 +806,111 @@
         </div>
       </div>
 
+      </div><!-- /playerSettings -->
+      <div id="clockSettings" hidden>
+        <div class="clock-setting-row"><span class="setting-label">시간 표시 형식</span><div class="theme-selector">
+          <button type="button" id="clock24" class="theme-option" onclick="setClockOption('format','24')">24시간</button>
+          <button type="button" id="clock12" class="theme-option" onclick="setClockOption('format','12')">12시간</button>
+        </div></div>
+        <div class="clock-setting-row"><span class="setting-label">시계 테마</span><div class="theme-selector">
+          <button type="button" id="clockDark" class="theme-option" onclick="setClockOption('theme','dark')">다크</button>
+          <button type="button" id="clockLight" class="theme-option" onclick="setClockOption('theme','light')">라이트</button>
+        </div></div>
+        <div class="clock-setting-row"><span class="setting-label">초 표시</span><div class="theme-selector">
+          <button type="button" id="clockSecOff" class="theme-option" onclick="setClockOption('seconds','off')">숨기기</button>
+          <button type="button" id="clockSecOn" class="theme-option" onclick="setClockOption('seconds','on')">표시</button>
+        </div></div>
+      </div>
+      <button type="button" class="history-menu" onclick="openUpdateHistory()" aria-controls="updateHistoryView">
+        <span class="history-menu-version">v3.1.1 &#8250;</span>
+        <span class="history-menu-label">업데이트 기록</span>
+        <span class="history-menu-detail">버전별 변경 사항 및 개발 이력</span>
+      </button>
       <button type="button" class="modal-close-btn" onclick="closeSettings()">확인</button>
+      </div><!-- /settingsMainView -->
+      <div id="updateHistoryView" style="display:none;">
+        <div class="modal-title"><span>업데이트 기록</span></div>
+        <p class="history-subtitle">VINYL STUDIO · 최신 버전부터 표시합니다. 과거 날짜 및 세부 기록은 확인된 인수인계 내용만 표시합니다.</p>
+        <ol class="release-timeline">
+          <li class="release-entry current">
+            <div class="release-version">v3.1.1 <span class="release-current">현재 버전</span></div>
+            <div class="release-date">2026.11.27 · 플립 시계 초 표시 개선</div>
+            <ul class="release-details">
+              <li><span class="release-type">[개선]</span>시:분:초 6자리 플립 숫자판 및 초 단위 애니메이션</li>
+              <li><span class="release-type">[개선]</span>초 기본 표시, 기존 표시/숨기기 설정 및 4자리 화면 유지</li>
+              <li><span class="release-type">[유지]</span>LP 재생 및 음원 저장 로직 변경 없음. iOS 12 실기기 검증 전.</li>
+            </ul>
+          </li>
+          <li class="release-entry">
+            <div class="release-version">v3.1.0</div>
+            <div class="release-date">2026.11.27 · 독립 플립 시계 추가</div>
+            <ul class="release-details">
+              <li><span class="release-type">[추가]</span>상단 LP 플레이어 / 플립 시계 전환 및 독립 시계 화면</li>
+              <li><span class="release-type">[추가]</span>숫자 플립 애니메이션, 날짜·요일, 12/24시간, 초 표시, 다크/라이트 설정</li>
+              <li><span class="release-type">[개선]</span>시계 전환 시 음악 일시정지 및 재생 위치 유지, 마지막 화면·시계 설정 저장</li>
+              <li><span class="release-type">[안내]</span>기존 음원 DB 유지. iOS 12 실기기 검증 전.</li>
+            </ul>
+          </li>
+          <li class="release-entry">
+            <div class="release-version">v3.0.1</div>
+            <div class="release-date">2026.11.26 · 기록 기능 추가</div>
+            <ul class="release-details">
+              <li><span class="release-type">[추가]</span>설정에 현재 버전 및 업데이트 타임라인 추가</li>
+              <li><span class="release-type">[개선]</span>최신순 기록, 내부 스크롤, 기존 3종 테마 연동</li>
+              <li><span class="release-type">[안내]</span>재생 엔진과 저장소 구조 변경 없음. iPad Air 1 실기기 검증 전.</li>
+            </ul>
+          </li>
+          <li class="release-entry">
+            <div class="release-version">v3.0</div>
+            <div class="release-date">날짜 미확인 · UI 개편 및 안정화 시도</div>
+            <ul class="release-details">
+              <li><span class="release-type">[추가]</span>상단 음악 추가·설정 버튼, 설정 모달, 트랙 순서 변경 및 저장</li>
+              <li><span class="release-type">[수정]</span>곡 종료 이중 감시 및 Blob URL 재발급 구조 적용</li>
+              <li><span class="release-type">[제거]</span>33/45 RPM 전환 기능 제거, 33⅓ RPM 고정 표기</li>
+              <li><span class="release-type">[검증]</span>오토리턴, 반복 재생, 종료 후 재재생은 실기기 확인 필요</li>
+            </ul>
+          </li>
+          <li class="release-entry">
+            <div class="release-version">v2.6</div>
+            <div class="release-date">날짜 미확인 · 알려진 문제</div>
+            <ul class="release-details">
+              <li><span class="release-type">[문제]</span>곡 종료 후 LP 애니메이션 미정지, 반복 재생 실패 및 종료 후 재재생 불가가 보고됨</li>
+            </ul>
+          </li>
+          <li class="release-entry">
+            <div class="release-version">v2.4</div>
+            <div class="release-date">날짜 미확인</div>
+            <ul class="release-details">
+              <li><span class="release-type">[수정]</span>파일 선택 시 Blob을 즉시 목록에 추가하고 IndexedDB에 비동기 저장하는 구조로 변경</li>
+            </ul>
+          </li>
+          <li class="release-entry">
+            <div class="release-version">v2.3</div>
+            <div class="release-date">날짜 미확인</div>
+            <ul class="release-details">
+              <li><span class="release-type">[시도]</span>FileReader.readAsArrayBuffer 선변환 방식 적용</li>
+              <li><span class="release-type">[문제]</span>변환 또는 저장 오류 발생 시 곡이 목록에 추가되지 않는 문제</li>
+            </ul>
+          </li>
+          <li class="release-entry">
+            <div class="release-version">v2.0</div>
+            <div class="release-date">날짜 미확인</div>
+            <ul class="release-details">
+              <li><span class="release-type">[제거]</span>YouTube / YouTube Music 스트리밍 및 재생목록 연동 제외</li>
+            </ul>
+          </li>
+          <li class="release-entry">
+            <div class="release-version">v1.0 ~ v1.3</div>
+            <div class="release-date">날짜 미확인 · 초기 개발</div>
+            <ul class="release-details">
+              <li><span class="release-type">[시도]</span>YouTube IFrame API를 활용한 음원 및 재생목록 연동</li>
+              <li><span class="release-type">[기능]</span>33/45 RPM 전환 제공</li>
+              <li><span class="release-type">[문제]</span>광고, 외부 퍼가기 제한 및 서비스 정책 관련 제약</li>
+            </ul>
+          </li>
+        </ol>
+        <button type="button" class="modal-close-btn history-back-btn" onclick="closeUpdateHistory()">설정으로 돌아가기</button>
+      </div><!-- /updateHistoryView -->
     </div>
   </div>
 
@@ -707,9 +926,166 @@
     var currentBlobUrl = null;
     var audioPlayer = document.getElementById('audioPlayer');
 
+    // v3.1.0: clock uses device local time, never increments a counter.
+    var appMode = 'player';
+    var modeEpoch = 0;
+    var clockTimer = null;
+    var clockOptions = { format: '24', theme: 'dark', seconds: 'on' };
+    var clockValues = ['', '', '', '', '', ''];
+    var clockFlipTimers = [null, null, null, null, null, null];
+    function putPreference(key, value) { try { localStorage.setItem(key, value); } catch (e) {} }
+    function getPreference(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+    function setHidden(id, hidden) { document.getElementById(id).hidden = hidden; }
+    function setSelected(id, selected) {
+      var el = document.getElementById(id);
+      if (selected) el.classList.add('active'); else el.classList.remove('active');
+      el.setAttribute('aria-pressed', selected ? 'true' : 'false');
+    }
+    function updateModeSettings() {
+      var clock = appMode === 'clock';
+      setHidden('playerSettings', clock);
+      setHidden('clockSettings', !clock);
+      document.getElementById('settingsTitle').textContent = clock ? '플립 시계 설정' : '턴테이블 설정';
+    }
+    function setAppMode(mode) {
+      if (mode !== 'clock' && mode !== 'player') return;
+      if (appMode !== mode) modeEpoch++;
+      appMode = mode;
+      var clock = mode === 'clock';
+      if (clock) {
+        if (!audioPlayer.paused || isPlaying) {
+          audioPlayer.pause();
+          document.getElementById('trackSource').textContent = '일시정지됨 (플립 시계 전환)';
+        }
+        updateTurntableUI(false);
+      }
+      setHidden('playerView', clock);
+      setHidden('clockView', !clock);
+      setHidden('addMusicBtn', clock);
+      setSelected('modePlayer', !clock);
+      setSelected('modeClock', clock);
+      updateModeSettings();
+      if (clock && !document.hidden) startClock(); else stopClock();
+      putPreference('vinyl_app_mode', mode);
+    }
+    function clockPad(n) { return n < 10 ? '0' + n : String(n); }
+    function updateClockDigit(i, value, animate) {
+      var digit = document.getElementById('clockDigit' + i);
+      var faces = digit.getElementsByTagName('span');
+      var old = clockValues[i];
+      if (old === value && animate) return;
+      if (clockFlipTimers[i] !== null) clearTimeout(clockFlipTimers[i]);
+      clockFlipTimers[i] = null;
+      digit.classList.remove('flipping');
+      faces[0].textContent = value;
+      faces[1].textContent = value;
+      clockValues[i] = value;
+      if (!animate || old === '' || old === value) return;
+      faces[1].textContent = old;
+      faces[2].textContent = old;
+      faces[3].textContent = value;
+      // Force a layout read to restart the CSS animation after a rapid change.
+      void digit.offsetWidth;
+      digit.classList.add('flipping');
+      clockFlipTimers[i] = setTimeout(function() {
+        faces[1].textContent = value;
+        digit.classList.remove('flipping');
+        clockFlipTimers[i] = null;
+      }, 460);
+    }
+    function refreshClock(animate) {
+      var now = new Date();
+      var hours = now.getHours();
+      var show12 = clockOptions.format === '12';
+      var h = show12 ? (hours % 12 || 12) : hours;
+      var digits = clockPad(h) + clockPad(now.getMinutes()) + clockPad(now.getSeconds());
+      var count = clockOptions.seconds === 'on' ? 6 : 4;
+      for (var i = 0; i < count; i++) updateClockDigit(i, digits.charAt(i), animate);
+      var period = show12 ? (hours < 12 ? 'AM' : 'PM') : '';
+      document.getElementById('clockPeriod').textContent = period;
+      var date = now.getFullYear() + '. ' + clockPad(now.getMonth()+1) + '. ' + clockPad(now.getDate()) + ' · ' + ['일','월','화','수','목','금','토'][now.getDay()] + '요일';
+      document.getElementById('clockDate').textContent = date;
+      document.getElementById('clockDigits').setAttribute('aria-label', (period ? period + ' ' : '') + clockPad(h) + '시 ' + clockPad(now.getMinutes()) + '분' + (clockOptions.seconds === 'on' ? ' ' + clockPad(now.getSeconds()) + '초' : ''));
+    }
+    function stopClock() {
+      if (clockTimer !== null) clearInterval(clockTimer);
+      clockTimer = null;
+      for (var i = 0; i < 6; i++) {
+        if (clockFlipTimers[i] !== null) clearTimeout(clockFlipTimers[i]);
+        clockFlipTimers[i] = null;
+        document.getElementById('clockDigit' + i).classList.remove('flipping');
+      }
+    }
+    function startClock() {
+      stopClock();
+      refreshClock(false);
+      clockTimer = setInterval(function() { refreshClock(true); }, 250);
+    }
+    function updateClockOptions() {
+      var view = document.getElementById('clockView');
+      if (clockOptions.theme === 'light') view.classList.add('clock-light'); else view.classList.remove('clock-light');
+      setHidden('clockPeriod', clockOptions.format !== '12');
+      var showSeconds = clockOptions.seconds === 'on';
+      var digits = document.getElementById('clockDigits');
+      if (showSeconds) digits.classList.add('with-seconds'); else digits.classList.remove('with-seconds');
+      setHidden('clockSecondsPair', !showSeconds);
+      setHidden('clockSecondsColon', !showSeconds);
+      if (!showSeconds) {
+        for (var i = 4; i < 6; i++) {
+          if (clockFlipTimers[i] !== null) clearTimeout(clockFlipTimers[i]);
+          clockFlipTimers[i] = null;
+          document.getElementById('clockDigit' + i).classList.remove('flipping');
+          clockValues[i] = '';
+        }
+      }
+      setSelected('clock24', clockOptions.format === '24');
+      setSelected('clock12', clockOptions.format === '12');
+      setSelected('clockDark', clockOptions.theme === 'dark');
+      setSelected('clockLight', clockOptions.theme === 'light');
+      setSelected('clockSecOff', clockOptions.seconds === 'off');
+      setSelected('clockSecOn', clockOptions.seconds === 'on');
+      if (appMode === 'clock') refreshClock(false);
+    }
+    function setClockOption(key, val) {
+      if (!((key === 'format' && (val === '12' || val === '24')) || (key === 'theme' && (val === 'dark' || val === 'light')) || (key === 'seconds' && (val === 'on' || val === 'off')))) return;
+      clockOptions[key] = val;
+      putPreference('vinyl_clock_' + key, val);
+      updateClockOptions();
+    }
+    function initClockMode() {
+      var saved = getPreference('vinyl_clock_format');
+      if (saved === '12') clockOptions.format = '12';
+      if (getPreference('vinyl_clock_theme') === 'light') clockOptions.theme = 'light';
+      if (getPreference('vinyl_clock_seconds') === 'off') clockOptions.seconds = 'off';
+      updateClockOptions();
+      setAppMode(getPreference('vinyl_app_mode') === 'clock' ? 'clock' : 'player');
+    }
+    document.addEventListener('visibilitychange', function() {
+      if (document.hidden) stopClock(); else if (appMode === 'clock') startClock();
+    });
+    window.addEventListener('pagehide', stopClock);
+    window.addEventListener('pageshow', function() { if (appMode === 'clock' && !document.hidden) startClock(); });
+
+
     // 설정 모달 열기/닫기
     function openSettings() {
+      updateModeSettings();
       document.getElementById('settingsModal').classList.add('open');
+      closeUpdateHistory();
+    }
+    function openUpdateHistory() {
+      var card = document.getElementById('settingsCard');
+      document.getElementById('settingsMainView').style.display = 'none';
+      document.getElementById('updateHistoryView').style.display = 'block';
+      card.classList.add('history-mode');
+      card.scrollTop = 0;
+    }
+    function closeUpdateHistory() {
+      var card = document.getElementById('settingsCard');
+      document.getElementById('updateHistoryView').style.display = 'none';
+      document.getElementById('settingsMainView').style.display = 'block';
+      card.classList.remove('history-mode');
+      card.scrollTop = 0;
     }
     function closeSettings() {
       document.getElementById('settingsModal').classList.remove('open');
@@ -787,7 +1163,7 @@
 
     // 곡 종료 통합 처리기 (iOS 12 사파리 onended 누락 대비 이중 감시)
     function handleTrackFinished() {
-      if (isHandlingEnd) return;
+      if (appMode !== 'player' || isHandlingEnd) return;
       isHandlingEnd = true;
 
       if (playlist.length === 0) {
@@ -798,10 +1174,11 @@
 
       if (repeatMode === 'one') {
         audioPlayer.currentTime = 0;
+        var endEpoch = modeEpoch;
         var p1 = audioPlayer.play();
         if (p1 && p1.catch) {
           p1.catch(function() {
-            stopPlaybackCompletely('일시정지됨');
+            if (endEpoch === modeEpoch && appMode === 'player') stopPlaybackCompletely('일시정지됨');
           });
         }
         setTimeout(function() { isHandlingEnd = false; }, 300);
@@ -848,6 +1225,7 @@
     };
 
     audioPlayer.onplay = function() {
+      if (appMode !== 'player') { audioPlayer.pause(); updateTurntableUI(false); return; }
       isHandlingEnd = false;
       updateTurntableUI(true);
       document.getElementById('trackSource').innerText = '아날로그 바이닐 엔진 재생 중';
@@ -1192,7 +1570,7 @@
         updateTurntableUI(false);
         currentIndex = -1;
         document.getElementById('trackTitle').innerText = '재생할 음악을 불러와 주세요';
-        document.getElementById('trackSource').innerText = '우측 상단 \'+\' 버튼을 눌러 음악을 추가하세요';
+        document.getElementById('trackSource').innerText = '우측 상단 '+' 버튼을 눌러 음악을 추가하세요';
       } else if (idx === currentIndex) {
         stopPlaybackCompletely('트랙이 삭제되었습니다 (곡을 선택해 주세요)');
         currentIndex = -1;
@@ -1216,7 +1594,7 @@
       resetProgressBar();
       updateTurntableUI(false);
       document.getElementById('trackTitle').innerText = '재생할 음악을 불러와 주세요';
-      document.getElementById('trackSource').innerText = '우측 상단 \'+\' 버튼을 눌러 음악을 추가하세요';
+      document.getElementById('trackSource').innerText = '우측 상단 '+' 버튼을 눌러 음악을 추가하세요';
       renderPlaylist();
     }
 
@@ -1288,6 +1666,8 @@
 
     // 원본 Blob에서 매번 신선한 URL을 생성하여 재생 (재재생 먹통 원천 차단)
     function playTrack(index) {
+      if (appMode !== 'player') return;
+      var requestEpoch = modeEpoch;
       if (index < 0 || index >= playlist.length) return;
 
       currentIndex = index;
@@ -1310,10 +1690,13 @@
       var playPromise = audioPlayer.play();
       if (playPromise !== undefined) {
         playPromise.then(function() {
-          updateTurntableUI(true);
+          if (requestEpoch === modeEpoch && appMode === 'player' && !audioPlayer.paused) updateTurntableUI(true);
         }).catch(function() {
+          if (requestEpoch !== modeEpoch || appMode !== 'player') return;
           setTimeout(function() {
-            audioPlayer.play();
+            if (requestEpoch !== modeEpoch || appMode !== 'player') return;
+            var retry = audioPlayer.play();
+            if (retry && retry.catch) retry.catch(function() {});
           }, 120);
         });
       }
@@ -1321,6 +1704,8 @@
 
     // 재생 / 일시정지 버튼 (종료 후 다시 눌러도 완벽하게 재시작)
     function togglePlay() {
+      if (appMode !== 'player') return;
+      var requestEpoch = modeEpoch;
       if (playlist.length === 0) return;
 
       if (currentIndex === -1 || !audioPlayer.src) {
@@ -1337,7 +1722,7 @@
         var p = audioPlayer.play();
         if (p && p.catch) {
           p.catch(function() {
-            playTrack(currentIndex);
+            if (requestEpoch === modeEpoch && appMode === 'player') playTrack(currentIndex);
           });
         }
       } else {
@@ -1371,6 +1756,7 @@
         }
       } catch (e) {}
       applySavedRepeatMode();
+      initClockMode();
       initDB();
     };
   </script>
